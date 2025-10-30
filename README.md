@@ -55,49 +55,6 @@ Temporal works by:
 
 This provides "workflow as code" where complex distributed logic can be written as simple procedural code, and Temporal handles all the reliability and state management concerns.
 
-## 4. This Codebase
-
-
-### Key Components
-
-**Controller Layer** (`WalletController.kt:33`):
-- REST endpoint that accepts topup requests
-- Creates a Temporal workflow stub and executes it synchronously
-- Returns success/failure response with transaction IDs
-
-**Workflow Layer** (`WalletTopupWorkflowImpl.kt:34`):
-- Defines the orchestration logic using Temporal's Saga pattern
-- Step 1: Registers compensation action for Salesforce transaction
-- Step 2: Creates revenue transaction in Salesforce
-- Step 3: Registers topup with WalletProvider
-- On failure: Automatically triggers compensation to cancel Salesforce transaction
-
-**Activity Layer** (`WalletTopupActivitiesImpl.kt:19`):
-- `recogniseRevenueInSalesforce`: Creates financial transaction in Salesforce
-- `registerTopupWithProvider`: Credits the wallet via WalletProvider API
-- `cancelRevenueRecognition`: Compensation action to rollback Salesforce transaction
-
-**Client Abstractions**:
-- `SalesforceClient` interface: Defines operations for Salesforce integration
-- `WalletProviderClient` interface: Defines operations for wallet provider integration
-- Stub implementations available for testing without real external services
-
-### Reliability Features
-
-1. **Retry Logic** (`WalletTopupWorkflowImpl.kt:17`):
-   - Maximum 2 attempts per activity
-   - Exponential backoff (1s initial, 5s maximum)
-   - 20s activity timeout
-
-2. **Saga Compensation** (`WalletTopupWorkflowImpl.kt:37`):
-   - Parallel compensation for faster rollback
-   - Automatic triggering on workflow failure
-   - Detached cancellation scope to ensure compensation completes
-
-3. **Idempotency**:
-   - Request IDs ensure operations can be safely retried
-   - WalletProvider uses idempotency tokens to prevent duplicate topups
-
 ### Running the Demo
 
 1. Start Temporal server (requires Docker):

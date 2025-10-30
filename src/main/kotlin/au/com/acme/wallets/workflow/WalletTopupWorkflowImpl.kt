@@ -51,6 +51,7 @@ class WalletTopupWorkflowImpl : WalletTopupWorkflow {
                 input.amount,
                 input.idempotencyToken
             )
+
             logger.info("WalletProvider registration complete, transaction ID: $walletProviderTransactionId")
 
             WalletTopupResult(
