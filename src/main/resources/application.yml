@@ -1,0 +1,27 @@
+
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    hikari:
+      password: ${DB_PASSWORD:temporal}
+      username: ${DB_USERNAME:temporal}
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  temporal:
+    connection:
+      target: localhost:7233
+    namespace: default
+    workers-auto-discovery:
+      packages:
+        - au.com.acme.wallets.workflow
+    workers:
+      - task-queue: wallet-topup-queue
+        name: wallet-topup-worker
+
